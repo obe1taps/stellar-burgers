@@ -62,4 +62,6 @@ curl.exe -sS --connect-timeout 8 --max-time 15 -D - -o NUL -X OPTIONS -H "Origin
 
 `vercel.json` задаёт npm-установку, production-сборку и выходной каталог `dist`. При локальном воспроизведении его правила SPA вернули HTTP 200 для `/ingredients/bun-02`, `/feed/48126` и `/profile/orders/48126`. Несуществующий файл `/assets/missing.js` вернул HTTP 404. Сборка Vercel по умолчанию использует `BURGER_MODE=demo`. [Справка Vercel](https://vercel.com/docs/project-configuration/vercel-json)
 
+Публичный production-деплой проверен без авторизации в Chromium на десктопе 1440 px и при эмуляции телефона 360 px. В обоих случаях отобразилась маркировка демо, загрузились все 11 изображений каталога, сработало оформление демо-заказа и открылись вложенные маршруты ингредиента, ленты и истории. При проверке запросы к учебному API не выполнялись. [Публичное демо](https://stellar-burgers-chi-lovat.vercel.app) · [Коммит выпуска](https://github.com/obe1taps/stellar-burgers/commit/5a2ca1e030b33fa5497af1e17e0ba2421448a587)
+
 Семь скриншотов и описание проекта для резюме доступны в [README](../README.md).

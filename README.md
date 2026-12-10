@@ -2,6 +2,8 @@
 
 Stellar Burgers — учебный проект Яндекс Практикума. Это одностраничное приложение с каталогом ингредиентов, конструктором бургеров и заказами.
 
+**[Открыть публичное демо Stellar Burgers](https://stellar-burgers-chi-lovat.vercel.app)**
+
 ![Демонстрационный главный экран Stellar Burgers](docs/screenshots/00-main.png)
 
 ## Запуск
