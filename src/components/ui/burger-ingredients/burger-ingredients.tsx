@@ -1,9 +1,15 @@
-import React, { FC, memo } from 'react';
-import { Tab } from '@zlden/react-developer-burger-ui-components';
+import { FC, memo } from 'react';
+import { TTabMode } from '@utils-types';
+import { IngredientsCategory } from '@components';
 
 import styles from './burger-ingredients.module.css';
 import { BurgerIngredientsUIProps } from './type';
-import { IngredientsCategory } from '@components';
+
+const tabs: { value: TTabMode; label: string }[] = [
+  { value: 'bun', label: 'Булки' },
+  { value: 'main', label: 'Начинки' },
+  { value: 'sauce', label: 'Соусы' }
+];
 
 export const BurgerIngredientsUI: FC<BurgerIngredientsUIProps> = memo(
   ({
@@ -19,50 +25,43 @@ export const BurgerIngredientsUI: FC<BurgerIngredientsUIProps> = memo(
     saucesRef,
     onTabClick
   }) => (
-    <>
-      <section className={styles.burger_ingredients}>
-        <nav>
-          <ul className={styles.menu}>
-            <Tab value='bun' active={currentTab === 'bun'} onClick={onTabClick}>
-              Булки
-            </Tab>
-            <Tab
-              value='main'
-              active={currentTab === 'main'}
-              onClick={onTabClick}
-            >
-              Начинки
-            </Tab>
-            <Tab
-              value='sauce'
-              active={currentTab === 'sauce'}
-              onClick={onTabClick}
-            >
-              Соусы
-            </Tab>
-          </ul>
-        </nav>
-        <div className={styles.content}>
-          <IngredientsCategory
-            title='Булки'
-            titleRef={titleBunRef}
-            ingredients={buns}
-            ref={bunsRef}
-          />
-          <IngredientsCategory
-            title='Начинки'
-            titleRef={titleMainRef}
-            ingredients={mains}
-            ref={mainsRef}
-          />
-          <IngredientsCategory
-            title='Соусы'
-            titleRef={titleSaucesRef}
-            ingredients={sauces}
-            ref={saucesRef}
-          />
-        </div>
-      </section>
-    </>
+    <section
+      className={styles.burger_ingredients}
+      aria-label='Каталог ингредиентов'
+    >
+      <nav className={styles.menu} aria-label='Категории ингредиентов'>
+        {tabs.map(({ value, label }) => (
+          <button
+            type='button'
+            key={value}
+            aria-pressed={currentTab === value}
+            className={`${styles.tab} text text_type_main-default`}
+            onClick={() => onTabClick(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div className={styles.content}>
+        <IngredientsCategory
+          title='Булки'
+          titleRef={titleBunRef}
+          ingredients={buns}
+          ref={bunsRef}
+        />
+        <IngredientsCategory
+          title='Начинки'
+          titleRef={titleMainRef}
+          ingredients={mains}
+          ref={mainsRef}
+        />
+        <IngredientsCategory
+          title='Соусы'
+          titleRef={titleSaucesRef}
+          ingredients={sauces}
+          ref={saucesRef}
+        />
+      </div>
+    </section>
   )
 );

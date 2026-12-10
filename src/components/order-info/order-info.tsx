@@ -1,80 +1,103 @@
-import { FC, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
+import { TIngredient } from '@utils-types';
 
 import { Preloader } from '../ui/preloader';
 import { OrderInfoUI } from '../ui/order-info';
-import { TIngredient } from '@utils-types';
-
+import { RequestError } from '../ui/request-error/request-error';
 import { useDispatch, useSelector } from '../../services/store';
 import { getOrderByNumber } from '../../services/slices/orderSlice';
+import { fetchProfileOrders } from '../../services/slices/profileOrdersSlice';
+import { fetchIngredients } from '../../services/slices/ingredientsSlice';
 
-export const OrderInfo: FC = () => {
+export const OrderInfo = ({ personal = false }: { personal?: boolean }) => {
   const dispatch = useDispatch();
   const { number } = useParams();
-
-  const ingredients = useSelector((state) => state.ingredients.ingredients);
-
+  const orderNumber = Number(number);
+  const validNumber =
+    /^\d+$/.test(number ?? '') &&
+    Number.isSafeInteger(orderNumber) &&
+    orderNumber > 0;
+  const {
+    ingredients,
+    isLoading: ingredientsLoading,
+    error: ingredientsError
+  } = useSelector((state) => state.ingredients);
   const feedOrders = useSelector((state) => state.feed.orders);
-  const profileOrders = useSelector((state) => state.profileOrders.orders);
-  const orderByNumber = useSelector((state) => state.order.orderByNumber);
-
-  const orderDataFromStore = [...feedOrders, ...profileOrders].find(
-    (order) => order.number === Number(number)
+  const profile = useSelector((state) => state.profileOrders);
+  const detail = useSelector((state) => state.order);
+  const orderFromList = (personal ? profile.orders : feedOrders).find(
+    (order) => order.number === orderNumber
   );
-
-  const orderData = orderDataFromStore || orderByNumber;
+  const orderData =
+    orderFromList ||
+    (!personal && detail.orderByNumber?.number === orderNumber
+      ? detail.orderByNumber
+      : null);
+  const loadOrder = () =>
+    personal
+      ? dispatch(fetchProfileOrders())
+      : dispatch(getOrderByNumber(orderNumber));
 
   useEffect(() => {
-    if (!orderDataFromStore && number) {
-      dispatch(getOrderByNumber(Number(number)));
+    if (!validNumber || orderFromList) return;
+    if (personal) {
+      dispatch(fetchProfileOrders());
+    } else {
+      dispatch(getOrderByNumber(orderNumber));
     }
-  }, [dispatch, orderDataFromStore, number]);
+  }, [dispatch, orderFromList, orderNumber, personal, validNumber]);
 
   const orderInfo = useMemo(() => {
-    if (!orderData || !ingredients.length) return null;
+    if (!orderData) return null;
 
-    const date = new Date(orderData.createdAt);
-
-    type TIngredientsWithCount = {
-      [key: string]: TIngredient & { count: number };
-    };
-
-    const ingredientsInfo = orderData.ingredients.reduce(
-      (acc: TIngredientsWithCount, item) => {
-        if (!acc[item]) {
-          const ingredient = ingredients.find((ing) => ing._id === item);
-
-          if (ingredient) {
-            acc[item] = {
-              ...ingredient,
-              count: 1
-            };
-          }
-        } else {
-          acc[item].count++;
-        }
-
-        return acc;
-      },
-      {}
+    const ingredientsById = new Map(
+      ingredients.map((item) => [item._id, item])
     );
+    const ingredientsInfo: Record<string, TIngredient & { count: number }> = {};
 
-    const total = Object.values(ingredientsInfo).reduce(
-      (acc, item) => acc + item.price * item.count,
-      0
-    );
+    for (const id of orderData.ingredients) {
+      const ingredient = ingredientsById.get(id);
+      if (ingredient) {
+        ingredientsInfo[id] = {
+          ...ingredient,
+          count: (ingredientsInfo[id]?.count ?? 0) + 1
+        };
+      }
+    }
 
     return {
       ...orderData,
       ingredientsInfo,
-      date,
-      total
+      date: new Date(orderData.createdAt),
+      total: Object.values(ingredientsInfo).reduce(
+        (sum, item) => sum + item.price * item.count,
+        0
+      )
     };
   }, [orderData, ingredients]);
 
-  if (!orderInfo) {
-    return <Preloader />;
+  if (!validNumber)
+    return <RequestError message='Некорректный номер заказа.' />;
+  if (ingredientsError) {
+    return (
+      <RequestError
+        message='Не удалось загрузить состав заказа.'
+        onRetry={() => dispatch(fetchIngredients())}
+      />
+    );
   }
+  const detailLoading = personal
+    ? profile.isLoading || !profile.requestId
+    : detail.orderByNumberRequest || detail.requestedNumber !== orderNumber;
+  const detailError = personal ? profile.error : detail.detailError;
+  if (ingredientsLoading || (!orderInfo && detailLoading)) return <Preloader />;
+  if (!orderInfo && detailError) {
+    return (
+      <RequestError message='Не удалось загрузить заказ.' onRetry={loadOrder} />
+    );
+  }
+  if (!orderInfo) return <RequestError message='Заказ не найден.' />;
 
   return <OrderInfoUI orderInfo={orderInfo} />;
 };

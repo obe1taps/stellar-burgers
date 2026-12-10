@@ -1,6 +1,6 @@
 import { BurgerConstructorElementUI } from '@ui';
 import type { Meta, StoryObj } from '@storybook/react';
-import { totalmem } from 'os';
+import { storybookFilling } from './ingredients';
 
 const meta = {
   title: 'Example/BurgerConstructorElement',
@@ -18,20 +18,7 @@ type Story = StoryObj<typeof meta>;
 
 export const DefaultElement: Story = {
   args: {
-    ingredient: {
-      _id: '111',
-      id: '222',
-      name: 'Булка',
-      type: 'top',
-      proteins: 12,
-      fat: 33,
-      carbohydrates: 22,
-      calories: 33,
-      price: 123,
-      image: '',
-      image_large: '',
-      image_mobile: ''
-    },
+    ingredient: { ...storybookFilling, id: 'constructor-filling' },
     index: 0,
     totalItems: 1,
     handleMoveUp: () => {},

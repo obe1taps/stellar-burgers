@@ -8,17 +8,20 @@ import styles from './burger-constructor.module.css';
 import { BurgerConstructorUIProps } from './type';
 import { TConstructorIngredient } from '@utils-types';
 import { BurgerConstructorElement, Modal } from '@components';
-import { Preloader, OrderDetailsUI } from '@ui';
+import { OrderDetailsUI } from '@ui';
 
 export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
   constructorItems,
   orderRequest,
+  isDemo,
+  orderError,
+  checkoutDisabled,
   price,
   orderModalData,
   onOrderClick,
   closeOrderModal
 }) => (
-  <section className={styles.burger_constructor}>
+  <section className={styles.burger_constructor} aria-label='Состав бургера'>
     {constructorItems.bun ? (
       <div className={`${styles.element} mb-4 mr-4`}>
         <ConstructorElement
@@ -49,11 +52,11 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
           )
         )
       ) : (
-        <div
+        <li
           className={`${styles.noBuns} ml-8 mb-4 mr-5 text text_type_main-default`}
         >
           Выберите начинку
-        </div>
+        </li>
       )}
     </ul>
     {constructorItems.bun ? (
@@ -82,23 +85,33 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
         htmlType='button'
         type='primary'
         size='large'
-        children='Оформить заказ'
+        children={isDemo ? 'Оформить демо-заказ' : 'Оформить заказ'}
         onClick={onOrderClick}
+        disabled={checkoutDisabled}
       />
     </div>
 
+    {orderError && (
+      <p
+        className={`${styles.error} text text_type_main-default mt-4`}
+        role='alert'
+      >
+        Не удалось оформить заказ. Попробуйте ещё раз.
+      </p>
+    )}
+
     {orderRequest && (
-      <Modal onClose={closeOrderModal} title={'Оформляем заказ...'}>
-        <Preloader />
-      </Modal>
+      <p className='text text_type_main-default mt-4' role='status'>
+        {isDemo ? 'Сохраняем демо-заказ…' : 'Оформляем заказ…'}
+      </p>
     )}
 
     {orderModalData && (
       <Modal
         onClose={closeOrderModal}
-        title={orderRequest ? 'Оформляем заказ...' : ''}
+        title={isDemo ? 'Демо-заказ сохранён' : ''}
       >
-        <OrderDetailsUI orderNumber={orderModalData.number} />
+        <OrderDetailsUI orderNumber={orderModalData.number} isDemo={isDemo} />
       </Modal>
     )}
   </section>

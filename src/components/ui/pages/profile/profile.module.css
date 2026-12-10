@@ -5,3 +5,21 @@
 .form {
   max-width: 480px;
 }
+
+.button {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .menu,
+  .form {
+    width: 100%;
+    margin: 24px 0 0;
+  }
+}

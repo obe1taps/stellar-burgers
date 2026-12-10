@@ -1,4 +1,4 @@
-import { PayloadAction, createSlice } from '@reduxjs/toolkit';
+import { PayloadAction, createSlice, nanoid } from '@reduxjs/toolkit';
 import { TConstructorIngredient, TIngredient } from '../../utils/types';
 
 type TConstructorState = {
@@ -27,7 +27,7 @@ const constructorSlice = createSlice({
       prepare: (ingredient: TIngredient) => ({
         payload: {
           ...ingredient,
-          id: crypto.randomUUID()
+          id: nanoid()
         }
       })
     },
@@ -40,6 +40,12 @@ const constructorSlice = createSlice({
 
     moveIngredientUp: (state, action: PayloadAction<number>) => {
       const index = action.payload;
+      if (
+        !Number.isInteger(index) ||
+        index <= 0 ||
+        index >= state.ingredients.length
+      )
+        return;
 
       [state.ingredients[index - 1], state.ingredients[index]] = [
         state.ingredients[index],
@@ -49,6 +55,12 @@ const constructorSlice = createSlice({
 
     moveIngredientDown: (state, action: PayloadAction<number>) => {
       const index = action.payload;
+      if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= state.ingredients.length - 1
+      )
+        return;
 
       [state.ingredients[index], state.ingredients[index + 1]] = [
         state.ingredients[index + 1],

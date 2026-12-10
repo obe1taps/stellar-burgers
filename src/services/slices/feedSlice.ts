@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { getFeedsApi } from '../../utils/burger-api';
+import { getBurgerData } from '../../utils/burger-data';
 import { TOrder } from '../../utils/types';
 
 type TFeedState = {
@@ -18,9 +18,8 @@ const initialState: TFeedState = {
   error: null
 };
 
-export const fetchFeeds = createAsyncThunk(
-  'feed/fetchFeeds',
-  async () => await getFeedsApi()
+export const fetchFeeds = createAsyncThunk('feed/fetchFeeds', async () =>
+  (await getBurgerData()).getFeed()
 );
 
 const feedSlice = createSlice({

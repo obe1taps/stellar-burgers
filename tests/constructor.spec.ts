@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Конструктор бургера', () => {
   test.beforeEach(async ({ page }) => {
+    await page.route('https://code.s3.yandex.net/**', (route) => route.abort());
     await page.routeFromHAR('./tests/hars/burger-api.har', {
       url: '**/api/**',
       update: false
@@ -84,7 +85,7 @@ test.describe('Конструктор бургера', () => {
       {
         name: 'accessToken',
         value: 'Bearer test-access-token',
-        domain: 'localhost',
+        domain: new URL(test.info().project.use.baseURL!).hostname,
         path: '/'
       }
     ]);
@@ -111,7 +112,17 @@ test.describe('Конструктор бургера', () => {
       .locator('section')
       .filter({ hasText: 'Оформить заказ' });
 
+    const request = page.waitForRequest(
+      (req) => req.url().endsWith('/api/orders') && req.method() === 'POST'
+    );
     await page.getByRole('button', { name: 'Оформить заказ' }).click();
+    expect((await request).postDataJSON()).toEqual({
+      ingredients: [
+        '643d69a5c3f7b9001cfa093c',
+        '643d69a5c3f7b9001cfa0941',
+        '643d69a5c3f7b9001cfa093c'
+      ]
+    });
 
     const modal = page.getByTestId('modal');
 

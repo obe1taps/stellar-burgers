@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { getOrderByNumberApi, orderBurgerApi } from '../../utils/burger-api';
+import { getBurgerData } from '../../utils/burger-data';
 import { TOrder } from '../../utils/types';
 
 type TOrderState = {
@@ -8,6 +8,9 @@ type TOrderState = {
   orderByNumber: TOrder | null;
   orderByNumberRequest: boolean;
   error: string | null;
+  detailRequestId: string | null;
+  requestedNumber: number | null;
+  detailError: string | null;
 };
 
 const initialState: TOrderState = {
@@ -15,21 +18,21 @@ const initialState: TOrderState = {
   orderModalData: null,
   orderByNumber: null,
   orderByNumberRequest: false,
-  error: null
+  error: null,
+  detailRequestId: null,
+  requestedNumber: null,
+  detailError: null
 };
 
 export const createOrder = createAsyncThunk(
   'order/createOrder',
-  async (ingredients: string[]) => await orderBurgerApi(ingredients)
+  async (ingredients: string[]) =>
+    (await getBurgerData()).createOrder(ingredients)
 );
 
 export const getOrderByNumber = createAsyncThunk(
   'order/getOrderByNumber',
-  async (number: number) => {
-    const response = await getOrderByNumberApi(number);
-
-    return response.orders[0];
-  }
+  async (number: number) => (await getBurgerData()).getOrder(number)
 );
 
 const orderSlice = createSlice({
@@ -38,9 +41,6 @@ const orderSlice = createSlice({
   reducers: {
     clearOrderModalData: (state) => {
       state.orderModalData = null;
-    },
-    clearOrderByNumber: (state) => {
-      state.orderByNumber = null;
     }
   },
   extraReducers: (builder) => {
@@ -51,30 +51,32 @@ const orderSlice = createSlice({
       })
       .addCase(createOrder.fulfilled, (state, action) => {
         state.orderRequest = false;
-        state.orderModalData = {
-          ...action.payload.order,
-          ingredients: action.meta.arg
-        };
+        state.orderModalData = action.payload;
       })
       .addCase(createOrder.rejected, (state, action) => {
         state.orderRequest = false;
         state.error = action.error.message || 'Ошибка оформления заказа';
       })
 
-      .addCase(getOrderByNumber.pending, (state) => {
+      .addCase(getOrderByNumber.pending, (state, action) => {
         state.orderByNumberRequest = true;
-        state.error = null;
+        state.detailRequestId = action.meta.requestId;
+        state.requestedNumber = action.meta.arg;
+        state.orderByNumber = null;
+        state.detailError = null;
       })
       .addCase(getOrderByNumber.fulfilled, (state, action) => {
+        if (state.detailRequestId !== action.meta.requestId) return;
         state.orderByNumberRequest = false;
         state.orderByNumber = action.payload;
       })
       .addCase(getOrderByNumber.rejected, (state, action) => {
+        if (state.detailRequestId !== action.meta.requestId) return;
         state.orderByNumberRequest = false;
-        state.error = action.error.message || 'Ошибка загрузки заказа';
+        state.detailError = action.error.message || 'Ошибка загрузки заказа';
       });
   }
 });
 
-export const { clearOrderModalData, clearOrderByNumber } = orderSlice.actions;
+export const { clearOrderModalData } = orderSlice.actions;
 export const orderReducer = orderSlice.reducer;

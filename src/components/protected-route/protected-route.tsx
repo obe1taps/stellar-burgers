@@ -2,6 +2,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 
 import { useSelector } from '../../services/store';
 import { Preloader } from '../ui/preloader';
+import { isDemoMode } from '../../utils/burger-data';
 
 type TProps = {
   children: JSX.Element;
@@ -13,6 +14,8 @@ export const ProtectedRoute = ({ children, onlyUnAuth = false }: TProps) => {
 
   const isAuth = useSelector((state) => state.auth.isAuth);
   const isAuthChecked = useSelector((state) => state.auth.isAuthChecked);
+
+  if (onlyUnAuth && isDemoMode) return <Navigate to='/profile' replace />;
 
   if (!isAuthChecked) {
     return <Preloader />;

@@ -1,9 +1,16 @@
 const path = require('path');
-const ESLintPlugin = require('eslint-webpack-plugin');
+const { existsSync } = require('node:fs');
+const { DefinePlugin } = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const Dotenv = require('dotenv-webpack');
 
-module.exports = {
+const envFile = path.resolve(__dirname, '.env');
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+const apiUrl = (
+  process.env.BURGER_API_URL || 'https://norma.education-services.ru/api'
+).replace(/\/+$/, '');
+
+const config = {
   entry: path.resolve(__dirname, './src/index.tsx'),
   module: {
     rules: [
@@ -32,7 +39,7 @@ module.exports = {
           {
             loader: 'css-loader',
             options: {
-              modules: true
+              modules: { namedExport: false, exportLocalsConvention: 'as-is' }
             }
           }
         ]
@@ -48,17 +55,13 @@ module.exports = {
     ]
   },
   plugins: [
-    new ESLintPlugin({
-      extensions: ['.js', '.jsx', '.ts', '.tsx']
-    }),
     new HtmlWebpackPlugin({
-      template: './public/index.html'
-    }),
-    new Dotenv()
+      template: './public/index.html',
+      favicon: './public/favicon.ico'
+    })
   ],
   resolve: {
     extensions: [
-      '*',
       '.js',
       '.jsx',
       '.ts',
@@ -76,20 +79,38 @@ module.exports = {
       '@ui': path.resolve(__dirname, './src/components/ui'),
       '@ui-pages': path.resolve(__dirname, './src/components/ui/pages'),
       '@utils-types': path.resolve(__dirname, './src/utils/types'),
-      '@api': path.resolve(__dirname, './src/utils/burger-api.ts'),
-      '@slices': path.resolve(__dirname, './src/services/slices'),
-      '@selectors': path.resolve(__dirname, './src/services/selectors')
+      '@api': path.resolve(__dirname, './src/utils/burger-api.ts')
     }
   },
   output: {
     path: path.resolve(__dirname, './dist'),
-    filename: 'bundle.js'
+    filename: 'assets/[name].[contenthash:8].js',
+    assetModuleFilename: 'assets/[name].[contenthash:8][ext]',
+    publicPath: '/',
+    clean: true
   },
   devServer: {
     static: path.join(__dirname, './dist'),
     compress: true,
     historyApiFallback: true,
-    port: 4000,
-    open: true
+    host: '127.0.0.1',
+    port: 4000
   }
+};
+
+module.exports = ({ burgerMode = process.env.BURGER_MODE || 'api' } = {}) => {
+  if (burgerMode !== 'api' && burgerMode !== 'demo') {
+    throw new Error('BURGER_MODE must be api or demo');
+  }
+
+  return {
+    ...config,
+    plugins: [
+      ...config.plugins,
+      new DefinePlugin({
+        'process.env.BURGER_API_URL': JSON.stringify(apiUrl),
+        'process.env.BURGER_MODE': JSON.stringify(burgerMode)
+      })
+    ]
+  };
 };

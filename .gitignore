@@ -1,4 +1,12 @@
 node_modules
 .env
+.env.*
+!.env.example
+.vercel
 .idea
 dist
+storybook-static
+playwright-report
+test-results
+coverage
+*.log

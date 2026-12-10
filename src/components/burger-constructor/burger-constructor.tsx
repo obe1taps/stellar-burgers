@@ -1,5 +1,5 @@
 import { FC, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { TConstructorIngredient } from '@utils-types';
 import { BurgerConstructorUI } from '@ui';
@@ -10,25 +10,25 @@ import {
   createOrder
 } from '../../services/slices/orderSlice';
 import { clearConstructor } from '../../services/slices/constructorSlice';
+import { isDemoMode } from '../../utils/burger-data';
 import { fetchFeeds } from '../../services/slices/feedSlice';
 
 export const BurgerConstructor: FC = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const constructorItems = useSelector((state) => state.constructorItems);
-  const isAuth = useSelector((state) => state.auth.isAuth);
+  const { isAuth, isAuthChecked } = useSelector((state) => state.auth);
 
   const orderRequest = useSelector((state) => state.order.orderRequest);
   const orderModalData = useSelector((state) => state.order.orderModalData);
+  const orderError = useSelector((state) => state.order.error);
 
   const onOrderClick = () => {
+    if (!constructorItems.bun || orderRequest || !isAuthChecked) return;
     if (!isAuth) {
-      navigate('/login');
-      return;
-    }
-
-    if (!constructorItems.bun || orderRequest) {
+      navigate('/login', { state: { from: location } });
       return;
     }
 
@@ -64,6 +64,9 @@ export const BurgerConstructor: FC = () => {
     <BurgerConstructorUI
       price={price}
       orderRequest={orderRequest}
+      isDemo={isDemoMode}
+      orderError={orderError}
+      checkoutDisabled={!constructorItems.bun || !isAuthChecked || orderRequest}
       constructorItems={constructorItems}
       orderModalData={orderModalData}
       onOrderClick={onOrderClick}

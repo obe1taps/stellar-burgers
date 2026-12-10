@@ -1,40 +1,53 @@
 import type { StorybookConfig } from '@storybook/react-webpack5';
-import path from 'path';
+import { fileURLToPath } from 'node:url';
+
+const fromProject = (path: string) =>
+  fileURLToPath(new URL(`../${path}`, import.meta.url));
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
-  addons: [
-    '@storybook/addon-links',
-    '@storybook/addon-essentials',
-    '@storybook/addon-onboarding',
-    '@storybook/addon-interactions'
-  ],
+  stories: ['../src/stories/*.mdx', '../src/stories/*.stories.@(ts|tsx)'],
+  addons: ['@storybook/addon-docs', '@storybook/addon-webpack5-compiler-babel'],
+  framework: '@storybook/react-webpack5',
+  env: (environment) => ({
+    ...environment,
+    BURGER_MODE: 'api',
+    BURGER_API_URL: '/api'
+  }),
   webpackFinal: async (config) => {
-    config.resolve
-      ? (config.resolve.alias = {
-          ...config.resolve.alias,
-          '@pages': path.resolve(__dirname, '../src/pages'),
-          '@components': path.resolve(__dirname, '../src/components'),
-          '@ui': path.resolve(__dirname, '../src/components/ui'),
-          '@ui-pages': path.resolve(__dirname, '../src/components/ui/pages'),
-          '@utils-types': path.resolve(__dirname, '../src/utils/types'),
-          '@api': path.resolve(__dirname, '../src/utils/burger-api.ts'),
-          '@slices': path.resolve(__dirname, '../src/services/slices'),
-          '@selectors': path.resolve(__dirname, '../src/services/selectors')
-        })
-      : null;
-    return config;
-  },
-  framework: {
-    name: '@storybook/react-webpack5',
-    options: {
-      builder: {
-        useSWC: true
+    config.resolve ??= {};
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      '@pages': fromProject('src/pages'),
+      '@components': fromProject('src/components'),
+      '@ui': fromProject('src/components/ui'),
+      '@ui-pages': fromProject('src/components/ui/pages'),
+      '@utils-types': fromProject('src/utils/types'),
+      '@api': fromProject('src/utils/burger-api.ts')
+    };
+    config.module?.rules?.push({
+      test: /\.module\.css$/i,
+      include: fromProject('src'),
+      use: [
+        'style-loader',
+        {
+          loader: 'css-loader',
+          options: {
+            modules: { namedExport: false, exportLocalsConvention: 'as-is' }
+          }
+        }
+      ]
+    });
+    for (const rule of config.module?.rules ?? []) {
+      if (
+        rule &&
+        typeof rule === 'object' &&
+        String(rule.test) === String(/\.css$/)
+      ) {
+        rule.exclude = /\.module\.css$/i;
       }
     }
-  },
-  docs: {
-    autodocs: 'tag'
+    return config;
   }
 };
+
 export default config;

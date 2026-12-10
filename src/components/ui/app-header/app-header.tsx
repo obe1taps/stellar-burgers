@@ -36,7 +36,11 @@ export const AppHeaderUI: FC<TAppHeaderUIProps> = ({ userName }) => (
         </NavLink>
       </div>
 
-      <NavLink to='/' className={styles.logo}>
+      <NavLink
+        to='/'
+        className={styles.logo}
+        aria-label='Stellar Burgers — главная'
+      >
         <Logo className='' />
       </NavLink>
 

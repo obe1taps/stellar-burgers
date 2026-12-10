@@ -1,5 +1,6 @@
 .burger_constructor {
-  width: 600px;
+  width: 100%;
+  min-height: 0;
   color: #f2f2f3;
   display: flex;
   flex-direction: column;
@@ -9,7 +10,7 @@
 .elements {
   min-height: 100px;
 
-  overflow-y: scroll;
+  overflow-y: auto;
   list-style-type: none;
   margin: 0;
   padding: 0;
@@ -66,6 +67,55 @@
 
 .element:last-child {
   margin-bottom: 0;
+}
+
+.error {
+  color: #ffa7b5;
+}
+
+@media (max-width: 760px) {
+  .elements {
+    max-height: 50dvh;
+  }
+
+  .total {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0 0;
+  }
+
+  .cost {
+    margin-right: 0;
+  }
+
+  .total button {
+    max-width: 100%;
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .burger_constructor :global(.constructor-element) {
+    padding-inline: 8px;
+  }
+
+  .burger_constructor :global(.constructor-element__image) {
+    width: 42px;
+    object-fit: contain;
+    margin-right: 4px;
+  }
+
+  .burger_constructor :global(.constructor-element__text) {
+    margin-right: 6px;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .burger_constructor :global(.constructor-element__action) {
+    margin-left: 6px;
+  }
 }
 
 .element_fullwidth {

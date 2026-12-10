@@ -10,6 +10,7 @@ import { ResetPasswordUIProps } from './type';
 
 export const ResetPasswordUI: FC<ResetPasswordUIProps> = ({
   errorText,
+  isSubmitting,
   password,
   setPassword,
   handleSubmit,
@@ -44,12 +45,20 @@ export const ResetPasswordUI: FC<ResetPasswordUIProps> = ({
           />
         </div>
         <div className={`pb-6 ${styles.button}`}>
-          <Button type='primary' size='medium' htmlType='submit'>
+          <Button
+            type='primary'
+            size='medium'
+            htmlType='submit'
+            disabled={isSubmitting}
+          >
             Сохранить
           </Button>
         </div>
         {errorText && (
-          <p className={`${styles.error} text text_type_main-default pb-6`}>
+          <p
+            role='alert'
+            className={`${styles.error} text text_type_main-default pb-6`}
+          >
             {errorText}
           </p>
         )}

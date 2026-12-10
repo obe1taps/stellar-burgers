@@ -23,7 +23,7 @@ describe('ingredientsSlice reducer', () => {
 
     expect(state).toEqual({
       ingredients: [],
-      isLoading: false,
+      isLoading: true,
       error: null
     });
   });

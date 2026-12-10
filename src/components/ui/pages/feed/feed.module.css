@@ -1,34 +1,44 @@
 .containerMain {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  width: 100%;
   max-width: 1240px;
-  margin-left: auto;
-  margin-right: auto;
+  min-height: 0;
+  margin: 0 auto;
+  padding-inline: 20px;
+  box-sizing: border-box;
 }
 
 .titleBox {
-  width: 100%;
-  max-width: 1240px;
   display: flex;
-  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 24px;
   align-items: center;
 }
 
 .main {
-  display: flex;
-  justify-content: space-between;
-  height: 100%;
-  width: 1240px;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 48px);
+  min-height: 0;
 }
 
 .columnOrders {
-  width: 608px;
+  min-height: 0;
 }
 
 .columnInfo {
   overflow-y: auto;
-  overflow-x: hidden;
-  width: 580px;
+}
+
+@media (max-width: 760px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 24px;
+  }
+
+  .title {
+    font-size: clamp(26px, 7vw, 36px);
+    line-height: 1.15;
+  }
 }

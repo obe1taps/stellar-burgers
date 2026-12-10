@@ -13,4 +13,5 @@
   flex-direction: column;
   width: 100%;
   max-width: 536px;
+  min-width: 0;
 }

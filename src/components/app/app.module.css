@@ -1,9 +1,35 @@
 .app {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
+  height: 100dvh;
   background-color: #131316;
   color: #f2f2f3;
+}
+
+.demoNotice {
+  background: #211d33;
+  border-bottom: 1px solid #443773;
+  color: #d7cdf8;
+  flex: none;
+}
+
+.demoNoticeInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 16px;
+  row-gap: 4px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  font-family: 'Jet Brains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.demoNotice strong {
+  color: #f0e5ff;
 }
 
 ::-webkit-scrollbar {
@@ -19,19 +45,9 @@
   background: #8585ad;
 }
 
-.detailPageWrap {
-  margin: 120px auto;
-}
-
-.detailHeader {
-  text-align: center;
-}
-
-.title {
-  margin: 0 auto;
-}
-
-.error {
-  margin: 0 auto;
-  color: red;
+@media (max-width: 760px) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+  }
 }

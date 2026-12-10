@@ -1,15 +1,12 @@
 import { OrderCardUI } from '@ui';
 import type { Meta, StoryObj } from '@storybook/react';
+import { storybookBun, storybookFilling } from './ingredients';
 
 const meta = {
   title: 'Example/OrderCard',
   component: OrderCardUI,
-  // This component will have an automatically generated Autodocs entry: https://storybook.js.org/docs/writing-docs/autodocs
   tags: ['autodocs'],
-  parameters: {
-    // More on how to position stories at: https://storybook.js.org/docs/configure/story-layout
-    layout: 'fullscreen'
-  }
+  parameters: { layout: 'fullscreen' }
 } satisfies Meta<typeof OrderCardUI>;
 
 export default meta;
@@ -18,66 +15,26 @@ type Story = StoryObj<typeof meta>;
 export const DefaultOrderCard: Story = {
   args: {
     orderInfo: {
-      ingredientsInfo: [
-        {
-          _id: '111',
-          name: 'Булка',
-          type: 'top',
-          proteins: 12,
-          fat: 33,
-          carbohydrates: 22,
-          calories: 33,
-          price: 123,
-          image: '',
-          image_large: '',
-          image_mobile: ''
-        }
-      ],
-      ingredientsToShow: [
-        {
-          _id: '111',
-          name: 'Булка',
-          type: 'top',
-          proteins: 12,
-          fat: 33,
-          carbohydrates: 22,
-          calories: 33,
-          price: 123,
-          image: '',
-          image_large: '',
-          image_mobile: ''
-        },
-        {
-          _id: '111',
-          name: 'Начинка',
-          type: 'top',
-          proteins: 12,
-          fat: 33,
-          carbohydrates: 22,
-          calories: 33,
-          price: 123,
-          image: '',
-          image_large: '',
-          image_mobile: ''
-        }
-      ],
-      remains: 2,
-      total: 2,
-      date: new Date('2024-01-25'),
-      _id: '32',
-      status: 'ready',
-      name: 'Начинка',
-      createdAt: '',
-      updatedAt: '',
-      number: 3,
-      ingredients: ['Булка', 'Начинка']
+      ingredientsInfo: [storybookBun, storybookFilling, storybookBun],
+      ingredientsToShow: [storybookBun, storybookFilling, storybookBun],
+      remains: 0,
+      total: 2934,
+      date: new Date('2026-12-06T09:00:00Z'),
+      _id: 'example-order',
+      status: 'done',
+      name: 'Краторный бургер',
+      createdAt: '2026-12-06T09:00:00Z',
+      updatedAt: '2026-12-06T10:00:00Z',
+      number: 48126,
+      ingredients: [storybookBun._id, storybookFilling._id, storybookBun._id]
     },
-    maxIngredients: 5,
+    maxIngredients: 6,
+    showStatus: true,
     locationState: {
       background: {
         hash: '',
-        key: 'eitkep27',
-        pathname: '/',
+        key: 'example',
+        pathname: '/feed',
         search: '',
         state: null
       }

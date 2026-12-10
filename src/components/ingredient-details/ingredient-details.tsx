@@ -4,18 +4,31 @@ import { useParams } from 'react-router-dom';
 import { Preloader } from '../ui/preloader';
 import { IngredientDetailsUI } from '../ui/ingredient-details';
 
-import { useSelector } from '../../services/store';
+import { useDispatch, useSelector } from '../../services/store';
+import { fetchIngredients } from '../../services/slices/ingredientsSlice';
+import { RequestError } from '../ui/request-error/request-error';
 
 export const IngredientDetails: FC = () => {
   const { id } = useParams();
 
-  const ingredientData = useSelector((state) =>
-    state.ingredients.ingredients.find((ingredient) => ingredient._id === id)
+  const dispatch = useDispatch();
+  const { ingredients, isLoading, error } = useSelector(
+    (state) => state.ingredients
+  );
+  const ingredientData = ingredients.find(
+    (ingredient) => ingredient._id === id
   );
 
-  if (!ingredientData) {
-    return <Preloader />;
+  if (isLoading) return <Preloader />;
+  if (error) {
+    return (
+      <RequestError
+        message='Не удалось загрузить ингредиент.'
+        onRetry={() => dispatch(fetchIngredients())}
+      />
+    );
   }
+  if (!ingredientData) return <RequestError message='Ингредиент не найден.' />;
 
   return <IngredientDetailsUI ingredientData={ingredientData} />;
 };

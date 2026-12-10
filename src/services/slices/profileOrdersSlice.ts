@@ -1,22 +1,25 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { getOrdersApi } from '../../utils/burger-api';
+import { getBurgerData } from '../../utils/burger-data';
 import { TOrder } from '../../utils/types';
+import { logoutUser } from './authSlice';
 
 type TProfileOrdersState = {
   orders: TOrder[];
   isLoading: boolean;
   error: string | null;
+  requestId: string | null;
 };
 
 const initialState: TProfileOrdersState = {
   orders: [],
   isLoading: false,
-  error: null
+  error: null,
+  requestId: null
 };
 
 export const fetchProfileOrders = createAsyncThunk(
   'profileOrders/fetchProfileOrders',
-  async () => await getOrdersApi()
+  async () => (await getBurgerData()).getHistory()
 );
 
 const profileOrdersSlice = createSlice({
@@ -25,18 +28,22 @@ const profileOrdersSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchProfileOrders.pending, (state) => {
+      .addCase(fetchProfileOrders.pending, (state, action) => {
+        state.requestId = action.meta.requestId;
         state.isLoading = true;
         state.error = null;
       })
       .addCase(fetchProfileOrders.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
         state.isLoading = false;
         state.orders = action.payload;
       })
       .addCase(fetchProfileOrders.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
         state.isLoading = false;
         state.error = action.error.message || 'Ошибка загрузки заказов';
-      });
+      })
+      .addCase(logoutUser.fulfilled, () => initialState);
   }
 });
 

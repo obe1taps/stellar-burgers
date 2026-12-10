@@ -1,11 +1,10 @@
 .columns {
-  display: flex;
-  justify-content: left;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 .column {
-  display: inline;
-  min-width: 50%;
+  min-width: 0;
 }
 
 .list {
@@ -31,4 +30,12 @@
 
 .content {
   text-align: left;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .content {
+    font-size: clamp(52px, 16vw, 90px);
+    line-height: 1;
+  }
 }

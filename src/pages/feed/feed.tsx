@@ -1,4 +1,5 @@
 import { Preloader } from '@ui';
+import { RequestError } from '../../components/ui/request-error/request-error';
 import { FeedUI } from '@ui-pages';
 import { FC, useEffect } from 'react';
 
@@ -11,18 +12,27 @@ export const Feed: FC = () => {
   const orders = useSelector((state) => state.feed.orders);
   const total = useSelector((state) => state.feed.total);
   const totalToday = useSelector((state) => state.feed.totalToday);
-  const isLoading = useSelector((state) => state.feed.isLoading);
+  const { isLoading, error } = useSelector((state) => state.feed);
 
   const handleGetFeeds = () => {
     dispatch(fetchFeeds());
   };
 
   useEffect(() => {
-    handleGetFeeds();
-  }, []);
+    dispatch(fetchFeeds());
+  }, [dispatch]);
 
   if (isLoading) {
     return <Preloader />;
+  }
+
+  if (error) {
+    return (
+      <RequestError
+        message='Не удалось загрузить ленту заказов.'
+        onRetry={handleGetFeeds}
+      />
+    );
   }
 
   return (

@@ -1,15 +1,29 @@
 .menu {
-  width: 320px;
+  flex: 0 0 320px;
 }
 
 .main {
   display: flex;
-  height: 100%;
-  width: 1240px;
-  overflow: hidden;
+  min-height: 0;
+  width: 100%;
+  max-width: 1240px;
+  box-sizing: border-box;
+  padding: 0 20px 20px;
   margin: 0 auto;
 }
 
 .orders {
   width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .main {
+    flex-direction: column;
+  }
+
+  .menu {
+    flex: auto;
+    margin: 24px 0 0;
+  }
 }

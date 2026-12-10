@@ -2,7 +2,6 @@ export function getCookie(name: string): string | undefined {
   const matches = document.cookie.match(
     new RegExp(
       '(?:^|; )' +
-        // eslint-disable-next-line no-useless-escape
         name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') +
         '=([^;]*)'
     )
@@ -17,6 +16,8 @@ export function setCookie(
 ) {
   props = {
     path: '/',
+    samesite: 'Lax',
+    ...(window.location.protocol === 'https:' ? { secure: true } : {}),
     ...props
   };
 

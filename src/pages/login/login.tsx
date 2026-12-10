@@ -1,5 +1,5 @@
 import { FC, SyntheticEvent, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 import { LoginUI } from '@ui-pages';
 
@@ -8,29 +8,27 @@ import { loginUser } from '../../services/slices/authSlice';
 
 export const Login: FC = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const location = useLocation();
-
-  const errorText = useSelector((state) => state.auth.error);
-
+  const isSubmitting = useSelector((state) => state.auth.isLoading);
+  const [errorText, setErrorText] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const from = location.state?.from?.pathname || '/';
-
-  const handleSubmit = (e: SyntheticEvent) => {
+  const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
-
-    dispatch(loginUser({ email, password })).then((res) => {
-      if (res.meta.requestStatus === 'fulfilled') {
-        navigate(from, { replace: true });
-      }
-    });
+    if (isSubmitting) return;
+    setErrorText('');
+    const action = await dispatch(loginUser({ email, password }));
+    if (loginUser.rejected.match(action)) {
+      setErrorText(action.error.message || 'Не удалось войти.');
+    }
   };
 
   return (
     <LoginUI
-      errorText={errorText || ''}
+      errorText={errorText}
+      isSubmitting={isSubmitting}
+      returnState={location.state}
       email={email}
       setEmail={setEmail}
       password={password}

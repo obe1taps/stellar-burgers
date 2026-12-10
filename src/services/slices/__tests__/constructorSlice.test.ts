@@ -139,6 +139,27 @@ describe('constructorSlice reducer', () => {
     expect(state.ingredients[1].id).toBe('1');
   });
 
+  test('сохраняет состав при перемещении за пределы списка', () => {
+    const state = constructorReducer(
+      undefined,
+      addIngredient({
+        _id: 'main',
+        name: 'Начинка',
+        type: 'main',
+        price: 100,
+        proteins: 10,
+        fat: 10,
+        carbohydrates: 10,
+        calories: 100,
+        image: 'image',
+        image_large: 'image',
+        image_mobile: 'image'
+      })
+    );
+    expect(constructorReducer(state, moveIngredientUp(0))).toEqual(state);
+    expect(constructorReducer(state, moveIngredientDown(0))).toEqual(state);
+  });
+
   test('очищает конструктор', () => {
     const initialState = {
       bun,

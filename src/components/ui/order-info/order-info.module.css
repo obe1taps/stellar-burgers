@@ -1,6 +1,8 @@
 .wrap {
   margin: 0 auto;
-  width: 640px;
+  width: min(640px, 100%);
+  box-sizing: border-box;
+  padding: 16px;
 }
 .number {
   text-align: center;
@@ -20,6 +22,7 @@
   border-radius: 50%;
   background: linear-gradient(63.18deg, #801ab3 0%, #4c4cff 100%);
   position: relative;
+  flex: none;
 }
 
 .border {
@@ -44,10 +47,19 @@
   display: flex;
   justify-content: flex-start;
   align-items: center;
+  gap: 8px;
+}
+
+.itemName {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .quantity {
   margin-left: auto;
+  white-space: nowrap;
+  flex: none;
 }
 
 .list {
@@ -68,9 +80,42 @@
 
 .bottom {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: flex-start;
   align-items: center;
 }
 .total {
   margin-left: auto;
+}
+
+@media (max-width: 480px) {
+  .item {
+    padding-right: 0;
+  }
+
+  .item .quantity {
+    padding-inline: 0;
+  }
+
+  .item > svg {
+    flex: none;
+    width: 18px;
+  }
+
+  .img_wrap {
+    width: 44px;
+    height: 44px;
+  }
+
+  .border {
+    width: 40px;
+    height: 40px;
+  }
+
+  .img {
+    width: 76px;
+    height: 38px;
+    right: 18px;
+  }
 }

@@ -17,25 +17,18 @@ import {
 
 import { AppHeader, Modal, OrderInfo, IngredientDetails } from '@components';
 
-import { Preloader } from '@ui';
-
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 
 import { ProtectedRoute } from '../protected-route/protected-route';
 
-import { useDispatch, useSelector } from '../../services/store';
+import { useDispatch } from '../../services/store';
 import { fetchIngredients } from '../../services/slices/ingredientsSlice';
 import { getUser, setAuthChecked } from '../../services/slices/authSlice';
-import { getCookie } from '../../utils/cookie';
+import { hasBurgerSession, isDemoMode } from '../../utils/burger-data';
+import { DemoProfile } from '../../pages/profile/demo-profile';
 
 const App = () => {
   const dispatch = useDispatch();
-
-  const isIngredientsLoading = useSelector(
-    (state) => state.ingredients.isLoading
-  );
-
-  const error = useSelector((state) => state.ingredients.error);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -49,24 +42,27 @@ const App = () => {
   useEffect(() => {
     dispatch(fetchIngredients());
 
-    if (getCookie('accessToken')) {
+    if (hasBurgerSession()) {
       dispatch(getUser());
     } else {
       dispatch(setAuthChecked());
     }
   }, [dispatch]);
 
-  if (error) {
-    return (
-      <div className={`${styles.error} text text_type_main-medium pt-4`}>
-        {error}
-      </div>
-    );
-  }
-
   return (
     <div className={styles.app}>
       <AppHeader />
+      {isDemoMode && (
+        <aside
+          className={styles.demoNotice}
+          aria-label='Демонстрационный режим'
+        >
+          <div className={styles.demoNoticeInner}>
+            <strong>Демонстрационный режим</strong>
+            <span>Заказы сохраняются только в этой вкладке.</span>
+          </div>
+        </aside>
+      )}
 
       <Routes location={background || location}>
         <Route path='/' element={<ConstructorPage />} />
@@ -116,7 +112,7 @@ const App = () => {
           path='/profile'
           element={
             <ProtectedRoute>
-              <Profile />
+              {isDemoMode ? <DemoProfile /> : <Profile />}
             </ProtectedRoute>
           }
         />
@@ -134,7 +130,7 @@ const App = () => {
           path='/profile/orders/:number'
           element={
             <ProtectedRoute>
-              <OrderInfo />
+              <OrderInfo personal />
             </ProtectedRoute>
           }
         />
@@ -167,7 +163,7 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <Modal title='Детали заказа' onClose={closeModal}>
-                  <OrderInfo />
+                  <OrderInfo personal />
                 </Modal>
               </ProtectedRoute>
             }

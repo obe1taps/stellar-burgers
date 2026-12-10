@@ -24,6 +24,12 @@
   animation: spin 0.75s infinite linear;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .preloader_circle {
+    animation: none;
+  }
+}
+
 @keyframes spin {
   100% {
     transform: rotate(360deg);

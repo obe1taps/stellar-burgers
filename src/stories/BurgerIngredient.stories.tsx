@@ -1,6 +1,7 @@
 import React from 'react';
 import { BurgerIngredientUI } from '@ui';
 import type { Meta, StoryObj } from '@storybook/react';
+import { storybookBun } from './ingredients';
 
 const meta = {
   title: 'Example/BurgerIngredient',
@@ -25,19 +26,7 @@ type Story = StoryObj<typeof meta>;
 
 export const DefaultIngredient: Story = {
   args: {
-    ingredient: {
-      _id: '111',
-      name: 'Булка',
-      type: 'top',
-      proteins: 12,
-      fat: 33,
-      carbohydrates: 22,
-      calories: 33,
-      price: 123,
-      image: '',
-      image_large: '',
-      image_mobile: ''
-    },
+    ingredient: storybookBun,
     count: 2,
     locationState: {
       background: {

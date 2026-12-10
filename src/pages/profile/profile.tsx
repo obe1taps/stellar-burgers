@@ -7,7 +7,8 @@ import { updateUser } from '../../services/slices/authSlice';
 export const Profile: FC = () => {
   const dispatch = useDispatch();
 
-  const user = useSelector((state) => state.auth.user);
+  const { user, isLoading } = useSelector((state) => state.auth);
+  const [updateUserError, setUpdateUserError] = useState('');
 
   const [formValue, setFormValue] = useState({
     name: user?.name || '',
@@ -30,6 +31,8 @@ export const Profile: FC = () => {
 
   const handleSubmit = (e: SyntheticEvent) => {
     e.preventDefault();
+    if (isLoading || !isFormChanged) return;
+    setUpdateUserError('');
 
     dispatch(
       updateUser({
@@ -38,7 +41,11 @@ export const Profile: FC = () => {
         password: formValue.password || undefined
       })
     ).then((res) => {
-      if (res.meta.requestStatus === 'fulfilled') {
+      if (updateUser.rejected.match(res)) {
+        setUpdateUserError(
+          res.error.message || 'Не удалось сохранить профиль.'
+        );
+      } else {
         setFormValue((prevState) => ({
           ...prevState,
           password: ''
@@ -49,7 +56,7 @@ export const Profile: FC = () => {
 
   const handleCancel = (e: SyntheticEvent) => {
     e.preventDefault();
-
+    setUpdateUserError('');
     setFormValue({
       name: user?.name || '',
       email: user?.email || '',
@@ -68,6 +75,8 @@ export const Profile: FC = () => {
     <ProfileUI
       formValue={formValue}
       isFormChanged={isFormChanged}
+      isSubmitting={isLoading}
+      updateUserError={updateUserError}
       handleCancel={handleCancel}
       handleSubmit={handleSubmit}
       handleInputChange={handleInputChange}

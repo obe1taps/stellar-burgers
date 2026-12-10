@@ -1,24 +1,23 @@
-import React from 'react';
-import type { Preview } from '@storybook/react';
-import { BrowserRouter } from 'react-router-dom';
+import type { Preview } from '@storybook/react-webpack5';
+import { MemoryRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import store from '../src/services/store';
+import '../src/index.css';
 
 const preview: Preview = {
   parameters: {
-    actions: { argTypesRegex: '^on[A-Z].*' },
-    controls: {
-      matchers: {
-        color: /(background|color)$/i,
-        date: /Date$/i
-      }
-    }
+    controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } }
   },
   decorators: [
     (Story) => (
-      <BrowserRouter>
-        <div style={{ padding: 20, width: 'fit-content' }}>
-          <Story />
-        </div>
-      </BrowserRouter>
+      <Provider store={store}>
+        <MemoryRouter>
+          <div style={{ padding: 20 }}>
+            <Story />
+          </div>
+          <div id='modals' />
+        </MemoryRouter>
+      </Provider>
     )
   ]
 };

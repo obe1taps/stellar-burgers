@@ -1,6 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import {
-  getUserApi,
   loginUserApi,
   logoutApi,
   registerUserApi,
@@ -8,6 +7,7 @@ import {
   TLoginData,
   TRegisterData
 } from '../../utils/burger-api';
+import { getBurgerData } from '../../utils/burger-data';
 import { deleteCookie, setCookie } from '../../utils/cookie';
 import { TUser } from '../../utils/types';
 
@@ -16,15 +16,13 @@ type TAuthState = {
   isAuth: boolean;
   isAuthChecked: boolean;
   isLoading: boolean;
-  error: string | null;
 };
 
 const initialState: TAuthState = {
   user: null,
   isAuth: false,
   isAuthChecked: false,
-  isLoading: false,
-  error: null
+  isLoading: false
 };
 
 export const registerUser = createAsyncThunk(
@@ -51,10 +49,9 @@ export const loginUser = createAsyncThunk(
   }
 );
 
-export const getUser = createAsyncThunk('auth/getUser', async () => {
-  const response = await getUserApi();
-  return response.user;
-});
+export const getUser = createAsyncThunk('auth/getUser', async () =>
+  (await getBurgerData()).getUser()
+);
 
 export const updateUser = createAsyncThunk(
   'auth/updateUser',
@@ -65,7 +62,8 @@ export const updateUser = createAsyncThunk(
 );
 
 export const logoutUser = createAsyncThunk('auth/logoutUser', async () => {
-  await logoutApi();
+  const response = await logoutApi();
+  if (!response.success) throw new Error('Не удалось выйти из аккаунта.');
 
   localStorage.removeItem('refreshToken');
   deleteCookie('accessToken');
@@ -83,7 +81,6 @@ const authSlice = createSlice({
     builder
       .addCase(registerUser.pending, (state) => {
         state.isLoading = true;
-        state.error = null;
       })
       .addCase(registerUser.fulfilled, (state, action) => {
         state.isLoading = false;
@@ -91,15 +88,13 @@ const authSlice = createSlice({
         state.isAuthChecked = true;
         state.user = action.payload;
       })
-      .addCase(registerUser.rejected, (state, action) => {
+      .addCase(registerUser.rejected, (state) => {
         state.isLoading = false;
         state.isAuthChecked = true;
-        state.error = action.error.message || 'Ошибка регистрации';
       })
 
       .addCase(loginUser.pending, (state) => {
         state.isLoading = true;
-        state.error = null;
       })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.isLoading = false;
@@ -107,15 +102,13 @@ const authSlice = createSlice({
         state.isAuthChecked = true;
         state.user = action.payload;
       })
-      .addCase(loginUser.rejected, (state, action) => {
+      .addCase(loginUser.rejected, (state) => {
         state.isLoading = false;
         state.isAuthChecked = true;
-        state.error = action.error.message || 'Ошибка авторизации';
       })
 
       .addCase(getUser.pending, (state) => {
         state.isLoading = true;
-        state.error = null;
       })
       .addCase(getUser.fulfilled, (state, action) => {
         state.isLoading = false;
@@ -130,15 +123,26 @@ const authSlice = createSlice({
         state.user = null;
       })
 
+      .addCase(updateUser.pending, (state) => {
+        state.isLoading = true;
+      })
       .addCase(updateUser.fulfilled, (state, action) => {
+        state.isLoading = false;
         state.user = action.payload;
       })
-
-      .addCase(logoutUser.fulfilled, (state) => {
-        state.user = null;
-        state.isAuth = false;
-        state.isAuthChecked = true;
-      });
+      .addCase(updateUser.rejected, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(logoutUser.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(logoutUser.rejected, (state) => {
+        state.isLoading = false;
+      })
+      .addCase(logoutUser.fulfilled, () => ({
+        ...initialState,
+        isAuthChecked: true
+      }));
   }
 });
 

@@ -10,12 +10,13 @@ import { ProfileMenu } from '@components';
 export const ProfileUI: FC<ProfileUIProps> = ({
   formValue,
   isFormChanged,
+  isSubmitting,
   updateUserError,
   handleSubmit,
   handleCancel,
   handleInputChange
 }) => (
-  <main className={`${commonStyles.container}`}>
+  <main className={`${commonStyles.container} ${styles.container}`}>
     <div className={`mt-30 mr-15 ${styles.menu}`}>
       <ProfileMenu />
     </div>
@@ -70,16 +71,23 @@ export const ProfileUI: FC<ProfileUIProps> = ({
               htmlType='button'
               size='medium'
               onClick={handleCancel}
+              disabled={isSubmitting}
             >
               Отменить
             </Button>
-            <Button type='primary' size='medium' htmlType='submit'>
+            <Button
+              type='primary'
+              size='medium'
+              htmlType='submit'
+              disabled={isSubmitting}
+            >
               Сохранить
             </Button>
           </div>
         )}
         {updateUserError && (
           <p
+            role='alert'
             className={`${commonStyles.error} pt-5 text text_type_main-default`}
           >
             {updateUserError}

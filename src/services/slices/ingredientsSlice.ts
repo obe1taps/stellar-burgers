@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { getIngredientsApi } from '../../utils/burger-api';
+import { getBurgerData } from '../../utils/burger-data';
 import { TIngredient } from '../../utils/types';
 
 type TIngredientsState = {
@@ -10,13 +10,13 @@ type TIngredientsState = {
 
 const initialState: TIngredientsState = {
   ingredients: [],
-  isLoading: false,
+  isLoading: true,
   error: null
 };
 
 export const fetchIngredients = createAsyncThunk(
   'ingredients/fetchIngredients',
-  async () => await getIngredientsApi()
+  async () => (await getBurgerData()).getIngredients()
 );
 
 const ingredientsSlice = createSlice({

@@ -10,6 +10,8 @@ import { RegisterUIProps } from './type';
 
 export const RegisterUI: FC<RegisterUIProps> = ({
   errorText,
+  isSubmitting,
+  returnState,
   email,
   setEmail,
   handleSubmit,
@@ -59,12 +61,20 @@ export const RegisterUI: FC<RegisterUIProps> = ({
             />
           </div>
           <div className={`pb-6 ${styles.button}`}>
-            <Button type='primary' size='medium' htmlType='submit'>
+            <Button
+              type='primary'
+              size='medium'
+              htmlType='submit'
+              disabled={isSubmitting}
+            >
               Зарегистрироваться
             </Button>
           </div>
           {errorText && (
-            <p className={`${styles.error} text text_type_main-default pb-6`}>
+            <p
+              role='alert'
+              className={`${styles.error} text text_type_main-default pb-6`}
+            >
               {errorText}
             </p>
           )}
@@ -72,7 +82,7 @@ export const RegisterUI: FC<RegisterUIProps> = ({
       </form>
       <div className={`${styles.question} text text_type_main-default pb-6`}>
         Уже зарегистрированы?
-        <Link to='/login' className={`pl-2 ${styles.link}`}>
+        <Link to='/login' state={returnState} className={`pl-2 ${styles.link}`}>
           Войти
         </Link>
       </div>
